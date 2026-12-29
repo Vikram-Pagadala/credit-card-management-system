@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {CARDS,PERIODS,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,parseCents,validDate,periodForDate,dashboardCharts} from "./model.js";
+import {STORAGE_KEY,CARDS,PERIODS,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,parseCents,validDate,periodForDate,dashboardCharts} from "./model.js";
 test("calendar and period dates reject impossible values",()=>{
  for(const d of ["2026-02-29","2026-13-12","2026-12-32","2026-1-01","not a date"])assert.equal(validDate(d),false);
  assert.equal(validDate("2028-02-29"),true);
@@ -69,6 +69,39 @@ test("storage validates records, preserves valid changes and resets tampering",(
  assert.deepEqual(loadState("invalid"),initialState());
  const forged=structuredClone(state);forged.payments.at(-1).cents=99999999;
  assert.deepEqual(loadState(JSON.stringify(forged)),initialState());
+});
+test("saved sample entries reload together or fall back to the complete seed",()=>{
+ const storage=new Map();
+ const reload=raw=>{
+  storage.set(STORAGE_KEY,raw);
+  return loadState(storage.get(STORAGE_KEY));
+ };
+ const first=recordPayment(initialState(),"CARD-A","2026-12",1001);
+ const second=recordPayment(first,"CARD-A","2026-12",250);
+ // Moving the display date back after a payment is a valid user action.
+ const saved=setReference(toggleRecurring(second,"TX-08"),"2026-11-01");
+ const restored=reload(JSON.stringify(saved));
+ assert.deepEqual(restored,saved);
+ assert.equal(statement(restored,"CARD-A","2026-12").paid,1251);
+
+ const seed=initialState();
+ assert.deepEqual(reload('{"payments":'),seed);
+ assert.deepEqual(reload(JSON.stringify({...saved,reference:"2026-11-31"})),seed);
+ for(const [reason,change] of [
+  ["duplicate ID",{id:first.payments.at(-1).id}],
+  ["unknown ID",{id:"PAY-999"}],
+  ["unknown card",{card:"CARD-X"}],
+  ["unknown period",{period:"2026-09"}],
+  ["impossible date",{date:"2026-12-32"}],
+  ["before last charge",{date:"2026-12-16"}],
+  ["negative amount",{cents:-1}],
+  ["overpayment after the first entry",{cents:statement(seed,"CARD-A","2026-12").outstanding}]
+ ]){
+  const corrupt=structuredClone(saved);
+  Object.assign(corrupt.payments.at(-1),change);
+  // No partial replay: neither the first payment nor the changed flag survives.
+  assert.deepEqual(reload(JSON.stringify(corrupt)),seed,reason);
+ }
 });
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");

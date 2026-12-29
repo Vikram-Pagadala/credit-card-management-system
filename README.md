@@ -48,7 +48,9 @@ Open http://localhost:8000. Serve the files over HTTP because the interface uses
 
 All money is represented as integer cents. Statement charges sum sample transactions (including fees), simulated entry amount is subtracted to compute outstanding, and utilization is outstanding across all demo periods divided by the sample limit. Rounded percentages are display values only, not real scoring factors. Sample charge data is fixed; the adjustable reference date is used for due statuses and the simulated entry date, **not** an as-of balance snapshot.
 
-Dates require actual calendar values and a bounded example reference range. Simulated entry amounts must be positive and not greater than the local outstanding; entries are dated on or after the last sample charge for that card/period. Invalid saved data falls back to the deterministic seed. Points are arbitrary integers, not actual benefits and not redeemable.
+Dates require actual calendar values and a bounded example reference range. Simulated entry amounts must be positive and not greater than the local outstanding; entries are dated on or after the last sample charge for that card/period. Points are arbitrary integers, not actual benefits and not redeemable.
+
+On reload, CardAtlas checks the reference date and replays simulated entries in order. If the saved JSON is malformed or any entry fails validation (for example, a duplicate ID, unknown card, invalid date or overpayment), the entire sample statement state reverts to the original demo records. No partial balance is used and the app does not display the rejected data. Moving the reference date back after a valid entry is allowed.
 
 The browser's localStorage is neither secure, confidential nor authoritative. Entries and history are for demo use, may be altered or cleared, and can be visible on a shared browser. There is no authentication, background scheduling, card integration, actual processing or financial advice.
 
