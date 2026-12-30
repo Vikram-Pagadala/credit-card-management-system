@@ -21,7 +21,7 @@ const periodName=id=>PERIODS.find(p=>p.id===id)?.label||id;
 const option=(value,label)=>`<option value="${esc(value)}">${esc(label)}</option>`;
 const badge=info=>`<span class="badge ${info.kind}">${esc(info.label)}</span>`;
 function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(state));storage=true;}catch{storage=false;}}
-function toast(message){$("toast").textContent=message+(storage?"":" Browser storage unavailable; changes may not persist.");$("toast").hidden=false;clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,5000);}
+function toast(message,kind="info"){$("toast").textContent=message+(storage?"":" Browser storage unavailable; changes may not persist.");$("toast").hidden=false;globalThis.PortfolioMotion?.feedback($("toast"),kind==="success"&&!storage?"info":kind);clearTimeout(timer);timer=setTimeout(()=>$("toast").hidden=true,5000);}
 function switchView(next){if(!Object.hasOwn(labels,next))return;view=next;for(const section of document.querySelectorAll(".view"))section.hidden=section.id!==view;for(const button of document.querySelectorAll("[data-view]")){if(button.dataset.view===view)button.setAttribute("aria-current","page");else button.removeAttribute("aria-current");}$("crumb").textContent=labels[view];render();}
 function cardHTML(card,mini=false){const usage=utilization(state,card.id);return `<article class="card ${card.color}"><div class="card-top"><span>${card.id}</span><span>SAMPLE</span></div><h3>${card.nickname}</h3><p class="mask">${card.mask}</p><p>${mini?"Sample balance":"Sample balance"}: ${money(usage.balance)}</p>${mini?"":`<p>Sample limit: ${money(card.limit)}</p><p>${card.network}</p>`}</article>`;}
 function dueRows(){return PERIODS.flatMap(period=>CARDS.map(card=>({card:card.id,period:period.id,...dueStatus(state,card.id,period.id),outstanding:statement(state,card.id,period.id).outstanding}))).sort((a,b)=>a.due.localeCompare(b.due)||a.card.localeCompare(b.card));}
@@ -83,16 +83,16 @@ $("tx-card").innerHTML=option("all","All sample cards")+CARDS.map(c=>option(c.id
 $("tx-category").innerHTML=option("all","All categories")+CATEGORIES.map(c=>option(c,c)).join("");$("tx-category").value="all";
 $("quick").innerHTML=shortcuts.map(([id,icon,title,desc])=>`<button type="button" data-jump="${id}"><span aria-hidden="true">${icon}</span><strong>${title}</strong><small>${desc}</small></button>`).join("");
 $("period").addEventListener("change",e=>{state=selectPeriod(state,e.target.value);save();$("payment-error").textContent="";render();});
-$("reference").addEventListener("change",e=>{try{state=setReference(state,e.target.value);save();render();}catch(error){render();toast(error.message);}});
+$("reference").addEventListener("change",e=>{try{state=setReference(state,e.target.value);save();render();}catch(error){render();toast(error.message,"error");}});
 for(const button of document.querySelectorAll("[data-view]"))button.addEventListener("click",()=>switchView(button.dataset.view));
 document.querySelector(".brand").addEventListener("click",e=>{e.preventDefault();switchView("dashboard");});
 $("dashboard").addEventListener("click",e=>{const btn=e.target.closest("[data-jump]");if(btn)switchView(btn.dataset.jump);});
 for(const id of ["tx-card","tx-category"])$(id).addEventListener("change",renderTransactions);
 $("tx-search").addEventListener("input",renderTransactions);
 $("payment-card").addEventListener("change",renderPayments);
-$("payment-form").addEventListener("submit",e=>{e.preventDefault();try{state=recordPayment(state,$("payment-card").value,state.selected,parseCents($("payment-amount").value));save();$("payment-error").textContent="";$("payment-amount").value="";renderPayments();toast("Recorded the simulated entry only; no real payment.");}catch(error){$("payment-error").textContent=error.message;}});
-$("recurring-output").addEventListener("click",e=>{const btn=e.target.closest("[data-flag]");if(btn){state=toggleRecurring(state,btn.dataset.flag);save();renderRecurring();toast("Local sample recurring flag updated.");}});
+$("payment-form").addEventListener("submit",e=>{e.preventDefault();try{state=recordPayment(state,$("payment-card").value,state.selected,parseCents($("payment-amount").value));save();$("payment-error").textContent="";$("payment-amount").value="";renderPayments();toast("Recorded the simulated entry only; no real payment.","success");}catch(error){$("payment-error").textContent=error.message;}});
+$("recurring-output").addEventListener("click",e=>{const btn=e.target.closest("[data-flag]");if(btn){state=toggleRecurring(state,btn.dataset.flag);save();renderRecurring();toast("Local sample recurring flag updated.","success");}});
 $("history-filter").addEventListener("change",renderHistory);
 $("export").addEventListener("click",download);
-$("reset").addEventListener("click",()=>{if(!window.confirm("Reset all local CardAtlas sample entries and flags?"))return;state=initialState();save();$("tx-search").value="";$("tx-card").value="all";$("tx-category").value="all";$("payment-amount").value="";$("payment-error").textContent="";$("history-filter").value="all";switchView("dashboard");toast("Sample records restored.");});
+$("reset").addEventListener("click",()=>{if(!window.confirm("Reset all local CardAtlas sample entries and flags?"))return;state=initialState();save();$("tx-search").value="";$("tx-card").value="all";$("tx-category").value="all";$("payment-amount").value="";$("payment-error").textContent="";$("history-filter").value="all";switchView("dashboard");toast("Sample records restored.","success");});
 switchView("dashboard");if(!storage)toast("Temporary browser session.");

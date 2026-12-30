@@ -106,7 +106,7 @@ test("saved sample entries reload together or fall back to the complete seed",()
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
- assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261227-apple-final2"/);
+ assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-motion"/);
  assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
  assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
  assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
@@ -158,9 +158,10 @@ test("dashboard charts reconcile sample charges and due counts, update after a s
 
 test('public workspace entry and sample slot rules',async()=>{
  const M=await import('./workspace.mjs');
- assert.equal(M.credentialsMatch(' Admin@cardatlas.com ','Admin#3696','cardatlas'),true);
+ assert.equal(M.credentialsMatch(' Admin@cardatlas.com ','Admin#9999','cardatlas'),true);
+ assert.equal(M.credentialsMatch('admin@cardatlas.com','Admin#3696','cardatlas'),false);
  assert.equal(M.credentialsMatch('admin@cardatlas.com','wrong','cardatlas'),false);
- assert.equal(M.credentialsMatch('person@example.com','Admin#3696','cardatlas'),false);
+ assert.equal(M.credentialsMatch('person@example.com','Admin#9999','cardatlas'),false);
  const topics=['First review','Second review','Third review'],now=new Date(2027,2,1,10),today=M.dayOffset(0,now);
  const rows=M.seedReviews(topics,now);
  assert.equal(today,'2027-03-01');assert.equal(rows.length,3);
@@ -195,7 +196,7 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);
  el('access-email').value='admin@cardatlas.com';el('access-password').value='Invalid';el('access-form').fire('submit');
  assert.equal(el('workspace-shell').hidden,true);assert.match(el('access-error').textContent,/public workspace account/);
- el('access-password').value='Admin#3696';el('access-form').fire('submit');
+ el('access-password').value='Admin#9999';el('access-form').fire('submit');
  assert.equal(el('workspace-shell').hidden,false);assert.equal(el('access-home').hidden,true);assert.equal(el('access-password').value,'');assert.equal(eventCount,1);
  assert.equal(win.sessionStorage.getItem('cardatlas-public-access-v1'),'1');
  assert.ok(el('review-list').children.length>=3);
@@ -211,5 +212,5 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  el('review-reset').fire('click');assert.equal(el('review-list').children.length,3);
  el('access-signout').fire('click');
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);assert.equal(win.sessionStorage.getItem('cardatlas-public-access-v1'),null);
- const stored=win.localStorage.getItem('cardatlas-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#3696|admin@/i);
+ const stored=win.localStorage.getItem('cardatlas-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#9999|admin@/i);
 });
