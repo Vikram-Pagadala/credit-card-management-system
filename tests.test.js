@@ -106,7 +106,7 @@ test("saved sample entries reload together or fall back to the complete seed",()
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
- assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-report-range"/);
+ assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-report-final"/);
  assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
  assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
  assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
@@ -226,4 +226,4 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
 
 test("inclusive range report, totals, no rows and CSV match",()=>{const s=initialState(),all=reportRows(s,s.selected,"2026-10-01","2026-12-31"),first=all[0].date,exact=reportRows(s,s.selected,first,first);assert.ok(exact.length>0);assert.ok(exact.every(r=>r.date===first));assert.equal(exportTransactions(s,s.selected,first,first).trim().split(/\r?\n/).length,exact.length+1);assert.equal(reportRows(s,s.selected,"2030-01-01","2030-01-01").length,0);assert.throws(()=>reportRows(s,s.selected,"2026-12-31","2026-10-01"));assert.throws(()=>reportRows(s,s.selected,"2026-02-30",""));const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");assert.match(html,/report-print-button/);assert.match(html,/id="report-print"/);});
 
-test("native print is scoped to report markup",async()=>{const fs=await import('node:fs');const css=fs.readFileSync('apple-ui.css','utf8'),html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');assert.match(css,/body\.report-printing>\*:not\(\.report-print-root\)/);assert.match(css,/@media print/);assert.match(html,/id="report-print"/);assert.match(app,/window\.print\(\)/);assert.match(app,/preview\.innerHTML/);assert.match(app,/afterprint/);});
+test("native print is scoped to report markup",async()=>{const fs=await import('node:fs');const css=fs.readFileSync('apple-ui.css','utf8'),html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');assert.match(css,/body\.report-printing>\*:not\(\.report-print-root\)/);assert.match(css,/@media print/);assert.match(html,/id="report-print"/);assert.match(app,/window\.print\(\)/);assert.match(app,/preview\.innerHTML/);assert.match(app,/afterprint/);assert.match(fs.readFileSync("apple-ui.js","utf8"),/closest\(\x27\.report-preview\x27\)/);});
