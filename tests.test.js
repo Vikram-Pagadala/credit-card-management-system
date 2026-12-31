@@ -106,7 +106,7 @@ test("saved sample entries reload together or fall back to the complete seed",()
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
- assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-report-final"/);
+ assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-report-final&amp;design=20270101-hero"/);
  assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
  assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
  assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
@@ -128,7 +128,7 @@ test("entry module wires ten workflows, filters, demo payment, flag, history and
  try{
   await import("./app.js?smoke");
   assert.equal(($("quick").innerHTML.match(/data-jump=/g)||[]).length,10);assert.equal(($("card-insights").innerHTML.match(/insight-card/g)||[]).length,3);assert.match($("card-insights").innerHTML,/Statement reconciliation/);
-  go("cards");assert.match($("card-list").innerHTML,/Aurora Demo/);
+  go("cards");assert.equal($("dashboard-hero").hidden,true);assert.match($("card-list").innerHTML,/Aurora Demo/);
   go("usage");assert.match($("usage-output").innerHTML,/Illustrative difference/);
   go("statements");assert.match($("statement-output").innerHTML,/Sample fee included/);
   go("transactions");$("tx-category").value="Groceries";$("tx-category").emit("change");
@@ -136,7 +136,7 @@ test("entry module wires ten workflows, filters, demo payment, flag, history and
   go("reminders");assert.match($("reminder-output").innerHTML,/overdue/);
   go("payments");$("payment-amount").value="-1";$("payment-form").emit("submit");assert.match($("payment-error").textContent,/positive/);
   $("payment-amount").value="10.01";$("payment-form").emit("submit");assert.match($("payment-list").innerHTML,/₹10\.01/);
-  assert.equal(statement(loadState(persisted),"CARD-A","2026-12").paid,1001);go("dashboard");assert.match($("card-insights").innerHTML,/₹10\.01/);
+  assert.equal(statement(loadState(persisted),"CARD-A","2026-12").paid,1001);go("dashboard");assert.equal($("dashboard-hero").hidden,false);assert.match($("card-insights").innerHTML,/₹10\.01/);
   go("recurring");$("recurring-output").emit("click",{closest:()=>({dataset:{flag:"TX-08"}})});assert.equal(loadState(persisted).flags["TX-08"],true);
   go("rewards");assert.match($("reward-output").innerHTML,/Illustrative points/);
   go("reports");assert.match($("report-output").innerHTML,/Groceries/);$("export").emit("click");
