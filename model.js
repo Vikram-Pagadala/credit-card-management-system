@@ -111,9 +111,14 @@ export function categoryTotals(state,period=state.selected){
  const rows=transactions(state,period);
  return CATEGORIES.map(category=>({category,cents:rows.filter(t=>t.category===category).reduce((sum,t)=>sum+t.cents,0),count:rows.filter(t=>t.category===category).length})).filter(r=>r.count>0);
 }
-export function exportTransactions(state,period=state.selected){
- const quote=x=>'"'+String(x).replaceAll('"','""')+'"';
- return ["demo_id,card_alias,date,sample_merchant,category,amount_cents,recurring_flag,currency,amount_paise",...transactions(state,period).map(t=>[t.id,t.card,t.date,t.merchant,t.category,t.cents,t.recurring,"INR",t.cents].map(quote).join(","))].join("\r\n")+"\r\n";
+export function reportRows(state,period=state.selected,from='',to=''){
+ if((from&&!validDate(from))||(to&&!validDate(to))||(from&&to&&from>to))throw new Error('Choose valid report dates: From must not be after To.');
+ const rows=from||to?PERIODS.flatMap(p=>transactions(state,p.id)):transactions(state,period);
+ return rows.filter(t=>(!from||t.date>=from)&&(!to||t.date<=to)).sort((a,b)=>a.date.localeCompare(b.date)||a.id.localeCompare(b.id));
+}
+export function exportTransactions(state,period=state.selected,from='',to=''){
+ const quote=x=>{let v=String(x);if(typeof x==='string'&&(/^[\s]*[=+\-@]/.test(v)||/^[\t\r\n]/.test(v)))v="'"+v;return '"'+v.replaceAll('"','""')+'"'};
+ return ["demo_id,card_alias,date,sample_merchant,category,amount_cents,recurring_flag,currency,amount_paise",...reportRows(state,period,from,to).map(t=>[t.id,t.card,t.date,t.merchant,t.category,t.cents,t.recurring,"INR",t.cents].map(quote).join(","))].join("\r\n")+"\r\n";
 }
 export function loadState(raw){
  const base=initialState();

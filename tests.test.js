@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {STORAGE_KEY,CARDS,PERIODS,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,parseCents,validDate,periodForDate,dashboardCharts,money} from "./model.js";
+import {STORAGE_KEY,CARDS,PERIODS,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,parseCents,validDate,periodForDate,dashboardCharts,money,reportRows} from "./model.js";
 test("calendar and period dates reject impossible values",()=>{
  for(const d of ["2026-02-29","2026-13-12","2026-12-32","2026-1-01","not a date"])assert.equal(validDate(d),false);
  assert.equal(validDate("2028-02-29"),true);
@@ -106,7 +106,7 @@ test("saved sample entries reload together or fall back to the complete seed",()
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
- assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-inr"/);
+ assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-report-range"/);
  assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
  assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
  assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
@@ -223,3 +223,7 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
 });
 
  test("INR formatting is Indian grouped and exact to paise",()=>{assert.equal(money(12345678),"₹1,23,456.78");assert.equal(money(1),"₹0.01");});
+
+test("inclusive range report, totals, no rows and CSV match",()=>{const s=initialState(),all=reportRows(s,s.selected,"2026-10-01","2026-12-31"),first=all[0].date,exact=reportRows(s,s.selected,first,first);assert.ok(exact.length>0);assert.ok(exact.every(r=>r.date===first));assert.equal(exportTransactions(s,s.selected,first,first).trim().split(/\r?\n/).length,exact.length+1);assert.equal(reportRows(s,s.selected,"2030-01-01","2030-01-01").length,0);assert.throws(()=>reportRows(s,s.selected,"2026-12-31","2026-10-01"));assert.throws(()=>reportRows(s,s.selected,"2026-02-30",""));const html=readFileSync(new URL("./index.html",import.meta.url),"utf8");assert.match(html,/report-print-button/);assert.match(html,/id="report-print"/);});
+
+test("native print is scoped to report markup",async()=>{const fs=await import('node:fs');const css=fs.readFileSync('apple-ui.css','utf8'),html=fs.readFileSync('index.html','utf8'),app=fs.readFileSync('app.js','utf8');assert.match(css,/body\.report-printing>\*:not\(\.report-print-root\)/);assert.match(css,/@media print/);assert.match(html,/id="report-print"/);assert.match(app,/window\.print\(\)/);assert.match(app,/preview\.innerHTML/);assert.match(app,/afterprint/);});

@@ -32,7 +32,7 @@ export const STEPS=[
   },
   {
     "title": "Analyze reports and history",
-    "body": "Open Reports & export to view category totals and download sample CSV with integer paise. Activity history filters local activity; Restore sample records restores the sample data.",
+    "body": "Open Reports & exports, choose From date / To date, then Download filtered CSV or Print / Save as PDF. Reset report dates returns to the selected period. Activity history filters local activity; Restore sample records restores the sample data.",
     "selector": "nav [data-view=\"reports\"]"
   }
 ];
@@ -48,7 +48,7 @@ function createSpotlight(doc,win,dialog){
  return {show,clear,focus(){target?.focus?.({preventScroll:true})},get target(){return target}};
 }
 
-const TARGETS=[["#period", "Click the Statement period selector to change the sample period."], ["#period", "Click Statement period to change the period you are exploring; these card aliases are sample-only."], ["#tx-search", "Click Transaction search, then type a sample merchant name or transaction ID."], ["#reference", "Click Reference date and choose a date to inspect local due reminders."], ["#payment-card", "Click the sample card selector, then review the sample outstanding balance. Never enter actual card details."], ["#recurring-output [data-flag]", "Click the highlighted recurring flag only if you want to change this local sample record."], ["#export", "Click the highlighted CSV export button to download synthetic report data."]];
+const TARGETS=[["#period", "Click the Statement period selector to change the sample period."], ["#period", "Click Statement period to change the period you are exploring; these card aliases are sample-only."], ["#tx-search", "Click Transaction search, then type a sample merchant name or transaction ID."], ["#reference", "Click Reference date and choose a date to inspect local due reminders."], ["#payment-card", "Click the sample card selector, then review the sample outstanding balance. Never enter actual card details."], ["#recurring-output [data-flag]", "Click the highlighted recurring flag only if you want to change this local sample record."], ["#export", "Set From date and To date, then click the highlighted Download filtered CSV button or Print / Save as PDF."]];
 export function initWalkthrough(doc=document, store=globalThis.localStorage) {
   const byId=id=>doc.getElementById(id);
   const dialog=byId("walkthrough-dialog"), opener=byId("walkthrough-open");
