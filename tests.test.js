@@ -1,7 +1,7 @@
 import {test} from "node:test";
 import assert from "node:assert/strict";
 import {readFileSync} from "node:fs";
-import {STORAGE_KEY,CARDS,PERIODS,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,parseCents,validDate,periodForDate,dashboardCharts} from "./model.js";
+import {STORAGE_KEY,CARDS,PERIODS,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,parseCents,validDate,periodForDate,dashboardCharts,money} from "./model.js";
 test("calendar and period dates reject impossible values",()=>{
  for(const d of ["2026-02-29","2026-13-12","2026-12-32","2026-1-01","not a date"])assert.equal(validDate(d),false);
  assert.equal(validDate("2028-02-29"),true);
@@ -59,7 +59,7 @@ test("recurring flags affect only local flags, category reporting and export rem
  assert.equal(transactions(state).find(t=>t.id==="TX-08").recurring,false);
  assert.deepEqual(statementRows(after),statementRows(state));
  assert.equal(categoryTotals(after).reduce((s,r)=>s+r.cents,0),statementRows(after).reduce((s,r)=>s+r.charges,0));
- const csv=exportTransactions(after);assert.match(csv,/amount_cents,recurring_flag/);assert.match(csv,/"12500","true"/);
+ const csv=exportTransactions(after);assert.match(csv,/amount_cents,recurring_flag/);assert.match(csv,/"12500","true"/);assert.match(csv,/currency,amount_paise/);assert.match(csv,/"INR","12500"/);
  assert.throws(()=>toggleRecurring(state,"missing"));
 });
 test("storage validates records, preserves valid changes and resets tampering",()=>{
@@ -106,7 +106,7 @@ test("saved sample entries reload together or fall back to the complete seed",()
 test("static assets and app controls exist; no full-number or bank credential fields",()=>{
  const html=readFileSync(new URL("./index.html",import.meta.url),"utf8"), js=readFileSync(new URL("./app.js",import.meta.url),"utf8");
  for(const match of js.matchAll(/\$\("([\w-]+)"\)/g))assert.ok(html.includes(`id="${match[1]}"`),match[1]);
- assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-motion"/);
+ assert.match(html,/href="mark.svg"/);assert.match(html,/type="module" src="app\.js\?v=20261231-inr"/);
  assert.doesNotMatch(html,/<input[^>]+(?:card-number|cvv|bank-account)/i);
  assert.doesNotMatch(html.split('id="workspace-shell"')[1],/<input[^>]+password/i);
  assert.match(html,/<input id="access-password" type="password" autocomplete="off" required>/);
@@ -135,8 +135,8 @@ test("entry module wires ten workflows, filters, demo payment, flag, history and
   assert.match($("tx-output").innerHTML,/Example Market/);assert.doesNotMatch($("tx-output").innerHTML,/Orbit Stream Demo/);
   go("reminders");assert.match($("reminder-output").innerHTML,/overdue/);
   go("payments");$("payment-amount").value="-1";$("payment-form").emit("submit");assert.match($("payment-error").textContent,/positive/);
-  $("payment-amount").value="10.01";$("payment-form").emit("submit");assert.match($("payment-list").innerHTML,/\$10.01/);
-  assert.equal(statement(loadState(persisted),"CARD-A","2026-12").paid,1001);go("dashboard");assert.match($("card-insights").innerHTML,/\$10.01/);
+  $("payment-amount").value="10.01";$("payment-form").emit("submit");assert.match($("payment-list").innerHTML,/₹10\.01/);
+  assert.equal(statement(loadState(persisted),"CARD-A","2026-12").paid,1001);go("dashboard");assert.match($("card-insights").innerHTML,/₹10\.01/);
   go("recurring");$("recurring-output").emit("click",{closest:()=>({dataset:{flag:"TX-08"}})});assert.equal(loadState(persisted).flags["TX-08"],true);
   go("rewards");assert.match($("reward-output").innerHTML,/Illustrative points/);
   go("reports");assert.match($("report-output").innerHTML,/Groceries/);$("export").emit("click");
@@ -221,3 +221,5 @@ test('workspace form, sign-out, planner transitions, persistence and reset via D
  assert.equal(el('workspace-shell').hidden,true);assert.equal(el('access-home').hidden,false);assert.equal(win.sessionStorage.getItem('cardatlas-public-access-v1'),null);
  const stored=win.localStorage.getItem('cardatlas-reviews-v1');assert.ok(stored);assert.doesNotMatch(stored,/Admin#9999|admin@/i);
 });
+
+ test("INR formatting is Indian grouped and exact to paise",()=>{assert.equal(money(12345678),"₹1,23,456.78");assert.equal(money(1),"₹0.01");});

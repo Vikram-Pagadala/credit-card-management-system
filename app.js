@@ -1,4 +1,4 @@
-import {STORAGE_KEY,CARDS,PERIODS,CATEGORIES,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,money,parseCents,dashboardCharts} from "./model.js";
+import {STORAGE_KEY,CARDS,PERIODS,CATEGORIES,initialState,loadState,transactions,statement,statementRows,utilization,dueStatus,setReference,selectPeriod,recordPayment,toggleRecurring,categoryTotals,exportTransactions,money,parseCents,dashboardCharts} from "./model.js?v=20261231-inr";
 const $=id=>document.getElementById(id);
 const esc=value=>String(value).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
 const labels={dashboard:"Dashboard",cards:"Card registry",usage:"Limits & usage",statements:"Statements",transactions:"Transactions",reminders:"Due reminders",payments:"Simulated payments",recurring:"Recurring flags",rewards:"Fees & points",reports:"Reports & export",history:"Activity history"};
@@ -31,7 +31,7 @@ function renderCardInsights(){
  const panel=(title,sub,content)=>`<article class="insight-card"><h2>${title}</h2><p>${sub}</p>${content}</article>`;
  const dueLabels={cleared:"Cleared",overdue:"Overdue",soon:"Due within 7 days",upcoming:"Upcoming"};
  const count=d.due.reduce((sum,r)=>sum+r.value,0);
- $("card-insights").innerHTML=panel("Statement reconciliation",periodName(state.selected)+" · sample cents",s.charges?row("Recorded sample",money(s.paid),100*s.paid/s.charges,0)+row("Outstanding",money(s.outstanding),100*s.outstanding/s.charges,1):'<p class="chart-empty">No sample charges this period.</p>')+
+ $("card-insights").innerHTML=panel("Statement reconciliation",periodName(state.selected)+" · sample INR",s.charges?row("Recorded sample",money(s.paid),100*s.paid/s.charges,0)+row("Outstanding",money(s.outstanding),100*s.outstanding/s.charges,1):'<p class="chart-empty">No sample charges this period.</p>')+
  panel("Sample limit usage","All periods · not credit scoring",d.usage.map((r,i)=>row(r.label,r.percent.toFixed(2)+"%",r.percent,i)).join("")||'<p class="chart-empty">No sample cards.</p>')+
  panel("Due status overview","All statements · "+esc(state.reference),count?d.due.map((r,i)=>row(dueLabels[r.label],r.value,100*r.value/count,i)).join(""):'<p class="chart-empty">No statements.</p>');
 }
@@ -76,7 +76,7 @@ function render(){
  $("period").value=state.selected;$("reference").value=state.reference;
  ({dashboard:renderDashboard,cards:renderCards,usage:renderUsage,statements:renderStatements,transactions:renderTransactions,reminders:renderReminders,payments:renderPayments,recurring:renderRecurring,rewards:renderRewards,reports:renderReports,history:renderHistory})[view]();
 }
-function download(){const blob=new Blob([exportTransactions(state)],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="cardatlas-sample-"+state.selected+".csv";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Synthetic CSV downloaded; amounts are integer cents.");}
+function download(){const blob=new Blob([exportTransactions(state)],{type:"text/csv;charset=utf-8"}),url=URL.createObjectURL(blob),link=document.createElement("a");link.href=url;link.download="cardatlas-sample-"+state.selected+".csv";document.body.appendChild(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(url),1000);toast("Synthetic CSV downloaded; amounts are integer paise.");}
 $("period").innerHTML=PERIODS.map(p=>option(p.id,p.label)).join("");
 $("payment-card").innerHTML=CARDS.map(c=>option(c.id,c.nickname)).join("");$("payment-card").value=CARDS[0].id;
 $("tx-card").innerHTML=option("all","All sample cards")+CARDS.map(c=>option(c.id,c.nickname)).join("");$("tx-card").value="all";

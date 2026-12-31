@@ -19,8 +19,8 @@ A dependency-free, responsive open-source educational demo that illustrates card
 | Due reminders | Local due, overdue, cleared and upcoming statuses against an adjustable example date; sends no notifications and schedules no alarms. |
 | Simulated payments | Record a sample entry within validated bounds; changes local statement totals only. No actual money movement or banking details. |
 | Recurring flags | Toggle local recurring markers; no subscription cancellation, scheduling or future charging. |
-| Fees and points | Fixed sample fee rows, arbitrary illustrative points rule (one point per whole dollar of each non-fee charge), no actual rewards or fee schedule. |
-| Reports & CSV | Category totals and synthetic register export with integer-cent columns. |
+| Fees and points | Fixed sample fee rows, arbitrary illustrative points rule (one point per whole rupee of each non-fee charge), no actual rewards or fee schedule. |
+| Reports & CSV | Category totals and synthetic register export with integer-paise columns. |
 | Demo history | Filter local setup, simulated entries and recurring flag activity. |
 
 Supporting controls include a dashboard, global period/reference date selection, local persistence, and reset. The original vector brand graphics are local and do not require external services.
@@ -46,7 +46,7 @@ Open http://localhost:8000. Serve the files over HTTP because the interface uses
 
 ## Calculation model and limitations
 
-All money is represented as integer cents. Statement charges sum sample transactions (including fees), simulated entry amount is subtracted to compute outstanding, and utilization is outstanding across all demo periods divided by the sample limit. Rounded percentages are display values only, not real scoring factors. Sample charge data is fixed; the adjustable reference date is used for due statuses and the simulated entry date, **not** an as-of balance snapshot.
+All money is represented as integer paise. Statement charges sum sample transactions (including fees), simulated entry amount is subtracted to compute outstanding, and utilization is outstanding across all demo periods divided by the sample limit. Rounded percentages are display values only, not real scoring factors. Sample charge data is fixed; the adjustable reference date is used for due statuses and the simulated entry date, **not** an as-of balance snapshot.
 
 Dates require actual calendar values and a bounded example reference range. Simulated entry amounts must be positive and not greater than the local outstanding; entries are dated on or after the last sample charge for that card/period. Points are arbitrary integers, not actual benefits and not redeemable.
 
@@ -93,3 +93,6 @@ The workforce area is browser-local and separate from other record models, inclu
 ## Interaction and accessibility
 
 Short press feedback, disclosure transitions and success/error feedback use one motion language in light and dark mode. Successful record changes use a small check reveal; informational and failed actions remain distinct. Reduced-motion preferences disable these effects. Native scrolling and keyboard workflows are preserved. No new library or backend is required.
+
+
+All sample monetary amounts use Indian rupees (INR, ₹) and paise. Existing synthetic numeric values are retained; this is a presentation change, not an exchange-rate conversion. Legacy internal keys ending in `cents` or `Cents` store integer paise and remain compatible. CSV includes `currency` and `amount_paise` in addition to the original columns.

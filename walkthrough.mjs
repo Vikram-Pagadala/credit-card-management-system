@@ -32,7 +32,7 @@ export const STEPS=[
   },
   {
     "title": "Analyze reports and history",
-    "body": "Open Reports & export to view category totals and download sample CSV with integer cents. Activity history filters local activity; Restore sample records restores the sample data.",
+    "body": "Open Reports & export to view category totals and download sample CSV with integer paise. Activity history filters local activity; Restore sample records restores the sample data.",
     "selector": "nav [data-view=\"reports\"]"
   }
 ];

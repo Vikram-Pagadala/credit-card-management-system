@@ -45,7 +45,7 @@ export function parseCents(text){
  if(typeof text!=="string"||!/^\d{1,7}(\.\d{1,2})?$/.test(text.trim()))throw new Error("Enter a positive amount with up to two decimals.");
  const [d,f=""]=text.trim().split(".");
  const cents=Number(d)*100+Number(f.padEnd(2,"0"));
- if(!Number.isSafeInteger(cents)||cents<1||cents>MAX_CENTS)throw new Error("Amount must be between 0.01 and 1,000,000.00.");
+ if(!Number.isSafeInteger(cents)||cents<1||cents>MAX_CENTS)throw new Error("Amount must be between ₹0.01 and ₹10,00,000.00.");
  return cents;
 }
 export function periodForDate(date){
@@ -113,7 +113,7 @@ export function categoryTotals(state,period=state.selected){
 }
 export function exportTransactions(state,period=state.selected){
  const quote=x=>'"'+String(x).replaceAll('"','""')+'"';
- return ["demo_id,card_alias,date,sample_merchant,category,amount_cents,recurring_flag",...transactions(state,period).map(t=>[t.id,t.card,t.date,t.merchant,t.category,t.cents,t.recurring].map(quote).join(","))].join("\r\n")+"\r\n";
+ return ["demo_id,card_alias,date,sample_merchant,category,amount_cents,recurring_flag,currency,amount_paise",...transactions(state,period).map(t=>[t.id,t.card,t.date,t.merchant,t.category,t.cents,t.recurring,"INR",t.cents].map(quote).join(","))].join("\r\n")+"\r\n";
 }
 export function loadState(raw){
  const base=initialState();
@@ -137,7 +137,7 @@ export function loadState(raw){
   return {...setReference(state,value.reference),history:history.map(row=>({type:row.type,date:row.date,text:row.text}))};
  }catch{return base;}
 }
-export function money(cents){return new Intl.NumberFormat("en-US",{style:"currency",currency:"USD"}).format(cents/100);}
+export function money(cents){return new Intl.NumberFormat("en-IN",{style:"currency",currency:"INR"}).format(cents/100);}
 
 /** Dashboard figures reconcile to the selected sample statement and current local due status. */
 export function dashboardCharts(state){
